@@ -77,7 +77,10 @@ function conectar() {
         dispositivo.setpoint = 0;
       }
     }
-    if (comando === "modo" && (valor === "auto" || valor === "manual")) dispositivo.modo = valor;
+    if (comando === "modo") {
+      if (valor === "auto" || valor === "1") dispositivo.modo = "auto";
+      if (valor === "manual" || valor === "0") dispositivo.modo = "manual";
+    }
     if (comando === "reset_conteo") {
       dispositivo.conteoPiezas = 0;
       dispositivo.conteoRechazos = 0;
@@ -88,6 +91,15 @@ function conectar() {
 }
 
 function aplicarFalla(valor) {
+  const porNumero = {
+    0: "normal",
+    1: "peso_alto",
+    2: "atasco",
+    3: "sobrecarga",
+    4: "sobretemp",
+    5: "desconexion",
+  };
+  valor = porNumero[valor] || valor;
   if (valor === "normal") {
     falla = null;
     silencioHasta = 0;
@@ -193,6 +205,13 @@ function publicar() {
     wifi_rssi: dispositivo.rssi,
   };
   client.publish(`${config.topicBase}/telemetria`, JSON.stringify(mensaje), { qos: 0 });
+  const up = `${config.topicBase}/up`;
+  for (const [clave, valor] of Object.entries(mensaje)) {
+    if (clave === "deviceId" || clave === "modo_operacion") continue;
+    client.publish(`${up}/${clave}`, String(valor), { qos: 0 });
+  }
+  client.publish(`${up}/modo_operacion`, mensaje.modo_operacion === "auto" ? "1" : "0", { qos: 0 });
+  client.publish(`${up}/enlace`, "1", { qos: 0 });
 }
 
 conectar();

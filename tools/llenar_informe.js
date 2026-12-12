@@ -198,7 +198,7 @@ async function main() {
     alignment: AlignmentType.CENTER,
     spacing: { after: 280 },
     children: [new TextRun({
-      text: "Implementación práctica mediante Eclipse Mosquitto 2.0 y HMI web integrada",
+      text: "Implementación práctica mediante Rapid SCADA 6 y el dashboard integrado Webstation",
       italics: true,
       font: "Calibri",
       size: 24,
@@ -210,11 +210,11 @@ async function main() {
   bloques.push(tabla([
     ["Campo", "Detalle"],
     ["Código y título del proceso", "A01 — Banda transportadora inteligente"],
-    ["Paralelo y autores", "John Efren Medina Tachon y Jim Joser Jaramillo Cajilima"],
+    ["Paralelo y autores", "Paralelo B. John Efren Medina Tachon y Jim Joser Jaramillo Cajilima"],
     ["Docente / editor", "Docente de Internet de las Cosas — Universidad Técnica de Machala"],
-    ["Plataforma IoT principal", "Eclipse Mosquitto 2.0.21 en Docker y broker MQTT 3.1.1 embebido (Aedes 1.3) para el laboratorio. Modalidad self-hosted."],
-    ["Herramienta de dashboard / HMI", "HMI web integrada, servida por el middleware Node.js en el puerto 8080. Actualización por WebSocket."],
-    ["Protocolos de comunicación", "MQTT v3.1.1, HTTP/REST y WebSocket"],
+    ["Plataforma IoT principal", "Rapid SCADA 6, modalidad self-hosted. Communicator con cliente MQTT, Server y módulo Automatic Control."],
+    ["Herramienta de dashboard / HMI", "Webstation, dashboard integrado de Rapid SCADA. Vista de tabla Banda, canales en vivo, comandos e histórico."],
+    ["Protocolos de comunicación", "MQTT v3.1.1 entre el ESP32 y Communicator. Webstation habla con Server."],
     ["Hardware y simulador", "ESP32 DevKit V1, barrera IR, celda de carga, NTC, ACS712, tacómetro, motor DC con PWM y desviador. Gemelo digital Node.js y diagrama Wokwi."],
     ["Repositorio", "https://github.com/john369-ctrl/a01-banda-transportadora-inteligente"],
   ], [2800, 6838]));
@@ -223,10 +223,10 @@ async function main() {
   bloques.push(titulo("2. Descripción del Proceso Industrial y Variables"));
   bloques.push(parrafo("La banda transportadora de este caso mueve cajas en una línea de empaque. Un motor de corriente continua arrastra la banda. Una barrera infrarroja detecta cada pieza al pasar por el punto de inspección, una celda de carga estima su peso y un tacómetro mide la velocidad real. La temperatura de la carcasa y la corriente del motor vigilan el accionamiento. Si la pieza está fuera del rango de 350 g a 650 g, un desviador la aparta de las aceptadas. El operador puede poner la línea en marcha, fijar la consigna de velocidad, cambiar entre modo automático y manual, y ordenar un paro."));
   bloques.push(parrafo("Sin una capa IoT, ese estado se queda en el tablero de la máquina. Un atasco, un motor caliente o una racha de cajas fuera de peso se descubren cuando alguien está frente a la línea. La consigna de velocidad hay que cambiarla en sitio, y no queda un historial para explicar un rechazo o una parada. En empaque y logística interna eso se traduce en producto no conforme que sigue de largo, en paros largos y en poca trazabilidad del turno."));
-  bloques.push(parrafo("La automatización propuesta separa la medición del criterio. El ESP32, o su gemelo digital con el mismo contrato MQTT, publica la telemetría. La plataforma aplica las reglas de calidad y de protección y devuelve comandos a los actuadores. La HMI muestra la línea en vivo, guarda el historial y permite el control descendente. El paro de emergencia de la pantalla es un paro operativo de supervisión: el corte de potencia de la máquina debe seguir haciéndolo un circuito cableado, independiente de la red."));
+  bloques.push(parrafo("La automatización propuesta separa la medición del criterio. El ESP32, o su gemelo digital con el mismo contrato MQTT, publica la telemetría. Rapid SCADA aplica las reglas de calidad y de protección y devuelve comandos a los actuadores. Webstation muestra los canales en vivo, consulta el histórico y permite el control descendente. El paro de emergencia de la pantalla es un paro operativo de supervisión: el corte de potencia de la máquina debe seguir haciéndolo un circuito cableado, independiente de la red."));
 
   bloques.push(subtitulo("2.1. Matriz de Variables de Monitoreo y Control (Tags)"));
-  bloques.push(parrafo("La base de tópicos es a01/banda/01. El dispositivo identificado es esp32-banda-01. La telemetría viaja en un solo JSON cada 500 ms. Los comandos viajan en tópicos separados para que cada actuador pueda retener su último valor."));
+  bloques.push(parrafo("La base de tópicos es a01/banda/01. El dispositivo identificado es esp32-banda-01. Cada variable numérica se publica en a01/banda/01/up/<tag> para que el cliente MQTT de Rapid SCADA la lleve a un canal. El mismo ciclo también publica el JSON en a01/banda/01/telemetria. Los comandos viajan en a01/banda/01/cmd/<comando>. El modo automático vale 1 y el manual vale 0, porque Webstation envía números."));
   bloques.push(tabla([
     ["Tag / variable", "Tipo", "Descripción operativa", "Unidad / rango", "Flujo"],
     ["velocidad_real", "Sensor", "Velocidad medida o estimada de la banda", "% (0 a 100)", "Uplink"],
@@ -251,19 +251,16 @@ async function main() {
 
   bloques.push(titulo("3. Arquitectura de la Solución IoT"));
   bloques.push(parrafo("La solución tiene cuatro capas y el flujo es bidireccional. En la capa de dispositivos está el ESP32 DevKit V1 con la barrera, la celda de carga, la NTC, el ACS712, el tacómetro, el motor PWM, el desviador y la lámpara de alarma. El firmware publica el estado y aplica los comandos. Si el enlace se cae, el propio ESP32 sigue pudiendo parar el motor por emergencia física, atasco, temperatura de " + config.tempParo + " °C o corriente de " + num(config.corrienteParo, 1) + " A. El rechazo por peso no se decide en el microcontrolador: lo decide la plataforma, para poder cambiar el criterio sin reprogramar cada banda."));
-  bloques.push(parrafo("La capa de red es Wi-Fi IEEE 802.11 y MQTT 3.1.1. No hay acceso anónimo. El dispositivo banda01 solo puede publicar a01/banda/01/telemetria y suscribirse a a01/banda/01/cmd/#. La plataforma puede leer y escribir toda la rama a01/banda/#. La telemetría usa QoS 0, porque se renueva cada 500 ms. Los comandos usan QoS 1 y retain, de modo que un ESP32 que se reconecta recibe la última marcha, consigna y posición del desviador. Las fallas inyectadas al gemelo no se retienen."));
-  bloques.push(parrafo("La capa de plataforma la forman el broker y un middleware Node.js. El middleware se suscribe a la telemetría, evalúa las reglas, publica los comandos y guarda telemetría, alarmas y comandos en SQLite, con un tope de 20 000 muestras. La capa de aplicación es la HMI del puerto 8080. El navegador recibe el estado por el WebSocket /ws y envía los botones por POST /api/cmd. Ese POST se convierte en un PUBLISH MQTT: el tablero no habla con los pines, habla con el mismo tópico que obedecería el ESP32."));
+  bloques.push(parrafo("La capa de red es Wi-Fi IEEE 802.11 y MQTT 3.1.1. No hay acceso anónimo. El dispositivo banda01 publica a01/banda/01/telemetria y a01/banda/01/up/#, y se suscribe a a01/banda/01/cmd/#. El usuario plataforma, que usa Communicator, puede leer y escribir toda la rama a01/banda/#. La telemetría usa QoS 0, porque se renueva cada 500 ms. Los comandos usan QoS 1 y retain, de modo que un ESP32 que se reconecta recibe la última marcha, consigna y posición del desviador. La simulación de fallas no se retiene."));
+  bloques.push(parrafo("La plataforma asignada al caso A01 es Rapid SCADA 6. Communicator abre un cliente MQTT hacia el broker, el dispositivo DrvMqttClient traduce cada tópico up/ a una etiqueta y cada comando de canal a un PUBLISH en cmd/. Server guarda los canales, calcula el atasco y la calidad, y el módulo Automatic Control dispara las órdenes. Webstation es el dashboard integrado: la vista Banda lista las etiquetas del dispositivo y los canales de salida 201 a 207 envían la marcha, la consigna, el desviador, la emergencia, el modo, el reinicio de conteos y la falla de laboratorio."));
   bloques.push(figura("A01_fig01_arquitectura.png"));
-  bloques.push(pie("Figura 1. Arquitectura IoT implementada para la banda transportadora inteligente sobre Eclipse Mosquitto y el middleware Node.js."));
+  bloques.push(pie("Figura 1. Arquitectura IoT del caso A01: ESP32, MQTT y Rapid SCADA con Webstation."));
 
   bloques.push(titulo("4. Guía Paso a Paso de Implementación"));
   bloques.push(subtitulo("4.1. Despliegue y Configuración de la Plataforma"));
-  bloques.push(parrafo("El despliegue de referencia es self-hosted con Docker Compose. Hacen falta Docker Desktop y, para el gemelo o la alternativa sin contenedores, Node.js 22 o superior. En este laboratorio la verificación corrió con Node.js 24. El archivo docker-compose.yml levanta Mosquitto 2.0.21 y el middleware. Al arrancar, el contenedor crea los usuarios MQTT con mosquitto_passwd. El simulador está en el perfil sim para no mezclarlo con un ESP32 real."));
-  bloques.push(parrafo("En el equipo de prueba el puerto 1883 ya lo ocupaba un servicio Mosquitto del sistema, y Docker Desktop no estaba en ejecución. Por eso la corrida verificada usó el broker MQTT 3.1.1 embebido del middleware, en el puerto 1884, con los mismos usuarios, la misma ACL y los mismos tópicos. En un equipo libre se publica 1883:1883 y el firmware apunta a ese puerto. Los pasos del laboratorio fueron: npm install, npm start, npm run sim y abrir http://127.0.0.1:8080. El archivo iniciar.bat hace esa secuencia. El despliegue con contenedores es:"));
-  bloques.push(codigo("docker compose up --build\ndocker compose --profile sim up"));
-  bloques.push(parrafo("Compose de referencia:"));
-  bloques.push(codigo(compose));
-  bloques.push(parrafo("El broker queda cerrado a clientes anónimos. La configuración usada por la imagen es:"));
+  bloques.push(parrafo("La plataforma se abre con el Administrador de Rapid SCADA 6. El proyecto está en rapidscada/A01/A01.rsproj. Hay que instalar Rapid SCADA para Windows, incluido Webstation, y el módulo Automatic Control si no aparece en Server, Modules. En este laboratorio el software de Rapid SCADA no estaba instalado y el sitio oficial no entregó el instalador, así que la corrida medida usó el gemelo y el broker; la configuración que se sube al Server es la del proyecto A01."));
+  bloques.push(parrafo("El broker del laboratorio escucha en el puerto 1884, porque el 1883 ya lo ocupaba otro servicio. Communicator apunta a 127.0.0.1:1884 con el usuario plataforma. La clave se escribe en el Administrador, en la línea MQTT, para que Rapid SCADA la guarde cifrada: PlataformaA01-2026. Después se transmite la configuración y se arrancan Server, Communicator y Webstation. El gemelo se lanza con npm run sim y publica en el mismo broker. Webstation se abre con el usuario admin y la clave inicial scada, y se entra a la vista Banda."));
+  bloques.push(parrafo("El broker no acepta clientes anónimos. La lista de control usada es:"));
   bloques.push(codigo(mosquitto));
   bloques.push(tabla([
     ["Usuario MQTT", "Clave de laboratorio", "Permiso"],
@@ -271,7 +268,7 @@ async function main() {
     ["plataforma", "PlataformaA01-2026", "Lee y escribe a01/banda/#"],
     ["hmi", "HmiA01-2026", "Publica comandos y lee telemetría y alarmas"],
   ], [2400, 3200, 4038]));
-  bloques.push(parrafo("Estas claves son de laboratorio y deben cambiarse antes de cualquier uso fuera del aula. El prototipo no termina TLS en el puerto 8883. En una planta, el broker debería escuchar 8883 con certificado y la HMI debería quedar detrás de HTTPS, en la VLAN de supervisión."));
+  bloques.push(parrafo("Estas claves son de laboratorio y deben cambiarse antes de cualquier uso fuera del aula. El prototipo no termina TLS en el puerto 8883. En una planta, el broker debería escuchar 8883 con certificado y Webstation debería quedar detrás de HTTPS, en la VLAN de supervisión. El usuario admin de Webstation no debe conservar la clave inicial scada."));
 
   bloques.push(subtitulo("4.2. Configuración de Dispositivos, Seguridad y Firmware"));
   bloques.push(parrafo("Hay un solo dispositivo lógico, esp32-banda-01. En el banco se editan el SSID, la clave Wi-Fi y la IP del PC que corre la plataforma. El puerto del firmware queda en 1884 para este laboratorio y en 1883 cuando el broker usa el puerto estándar. El sketch está en firmware/banda_transportadora/banda_transportadora.ino y usa PubSubClient y ArduinoJson 6 o 7. El diagrama Wokwi está en wokwi/diagram.json: allí los sensores industriales se sustituyen por potenciómetros y pulsadores, con el mismo mapa de pines."));
@@ -291,7 +288,7 @@ async function main() {
   ], [3200, 1200, 5238]));
   bloques.push(parrafo("El callback de comandos es el tramo de downlink del firmware. Un mensaje retenido de emergencia apaga el motor y pone la consigna en cero antes de volver al lazo de sensores."));
   bloques.push(codigo(callback));
-  bloques.push(parrafo("El uplink arma el mismo JSON que publica el gemelo. pos_pieza vale 70 mientras la barrera está ocupada y −1 en caso contrario. El gemelo, que conoce toda la banda, publica la posición continua para animar la HMI."));
+  bloques.push(parrafo("El uplink numérico y el JSON llevan los mismos campos. En el ESP32, pos_pieza vale 70 mientras la barrera está ocupada y −1 en caso contrario. El gemelo, que conoce toda la banda, publica la posición continua en el canal 113."));
   bloques.push(codigo(publicar));
   bloques.push(parrafo("Ejemplo real de telemetría tomado durante la Figura 2:"));
   bloques.push(codigo(JSON.stringify({
@@ -313,7 +310,7 @@ async function main() {
   }, null, 2)));
 
   bloques.push(subtitulo("4.3. Lógica de Automatización, Reglas y Almacenamiento Histórico"));
-  bloques.push(parrafo("Las reglas viven en src/rules.js y se evalúan en cada telemetría. El gemelo no las calcula: solo obedece el downlink. Así la prueba demuestra que el paro y el desviador salen de la plataforma. El firmware repite únicamente los paros de protección, como respaldo si se pierde el enlace."));
+  bloques.push(parrafo("Las reglas del caso están en el módulo Automatic Control, archivo rapidscada/A01/Instances/Default/ScadaServer/Config/ModAutoControl.xml. El gemelo no las calcula: obedece el downlink. El canal calculado 121 vale 1 cuando el modo es automático y el peso sale de 350 g a 650 g. El canal 120 vale 1 cuando el motor está en marcha, hay objeto y la velocidad es menor a 5 %. La temperatura usa banda muerta de 10 °C: dispara sobre 70 °C y se normaliza al bajar a 60 °C. La emergencia es un enclavamiento: si el canal 111 pasa de cero, el módulo ordena motor 0 y consigna 0. Si no llega telemetría, Server marca el dispositivo no confiable a los 8 s (UnrelIfInactive) y la línea invalida los datos con DataLifetime de 8 s. El archivo src/rules.js repite esos umbrales para el ensayo local del gemelo; la configuración que se defiende es la de Rapid SCADA. El firmware solo repite los paros de protección si se pierde el enlace."));
   bloques.push(tabla([
     ["Regla", "Condición", "Acción"],
     ["R1 Calidad", "Flanco de presencia, modo auto, peso fuera de " + config.pesoMin + " g a " + config.pesoMax + " g", "Activa el desviador hasta que la pieza abandona el sensor y 0,9 s más. En manual solo avisa."],
@@ -323,15 +320,15 @@ async function main() {
     ["R5 Comunicación", "Sin telemetría por más de " + (config.heartbeatMs / 1000) + " s", "Marca el dispositivo fuera de línea. Se borra sola al volver el JSON."],
   ], [1600, 4200, 3838]));
   bloques.push(parrafo("Cada comando de una regla se publica solo si el estado reportado todavía no coincide, y se reintenta como máximo cada 1,2 s. Así la plataforma no inunda el broker ni pelea en cada ciclo con una orden que el dispositivo ya aplicó. Reconocer las alarmas suelta el desviador y limpia los enclavamientos. No rearma el motor: la marcha la vuelve a ordenar el operador."));
-  bloques.push(parrafo("SQLite guarda tres tablas: telemetria, alarmas y comandos. El archivo queda en data/historial.sqlite y se reescribe cada tres segundos. La consulta GET /api/historial alimenta la tendencia de la HMI al abrirla, de modo que el gráfico no depende solo de lo que llegue después de cargar la página. El tope de 20 000 filas de telemetría evita que el archivo crezca sin límite en un servicio gratuito o en un PC de laboratorio."));
+  bloques.push(parrafo("El histórico oficial es el de Rapid SCADA: datos actuales, archivo de minuto, archivo de hora y archivo de eventos, con el módulo ModArcBasic. Webstation consulta esas series al abrir la tendencia de un canal. La retención de los archivos periódicos del proyecto queda en 365 días. El ensayo local también dejó una copia de laboratorio en SQLite, data/historial.sqlite, con tope de 20 000 muestras; esa copia no sustituye el archivo del Server."));
 
   bloques.push(subtitulo("4.4. Diseño del Dashboard y Control Bidireccional (Downlink)"));
-  bloques.push(parrafo("La HMI está en public/ y no depende de una red externa para dibujarse. A la izquierda está el mímico de la línea: polea del motor, banda en movimiento, pieza, barrera IR, desviador y contadores de aceptadas y rechazo. Debajo van la velocidad real, la consigna, la temperatura, la corriente, el peso y las piezas por minuto. A la derecha están los mandos, las alarmas con el texto de la regla que disparó, el registro MQTT y los botones de falla del gemelo. Abajo corre la tendencia de velocidad, temperatura y corriente."));
-  bloques.push(parrafo("El control descendente no usa un broker dentro del navegador. El botón llama a POST /api/cmd con el comando y el valor. El middleware publica en a01/banda/01/cmd/<comando> con QoS 1. El deslizador de velocidad se envía al soltarlo, para no emitir un mensaje por cada píxel. El paro de emergencia publica tres valores retenidos: emergencia = 1, motor = 0 y velocidad = 0. Reponer emergencia no pone la banda en marcha. El registro de la HMI muestra el origen de cada orden, hmi o reglas, que es la evidencia de que el tablero y el motor de reglas usan el mismo camino."));
-  bloques.push(parrafo("Los botones de laboratorio publican en cmd/simular y solo los atiende el gemelo. Sirven para peso alto, atasco, sobrecarga, sobretemperatura, corte de enlace y vuelta a la condición normal. En el ESP32 físico el atasco se fuerza con el pulsador del GPIO 26 y los potenciómetros del diagrama Wokwi recorren peso, corriente y temperatura."));
+  bloques.push(parrafo("El dashboard del caso es la vista Banda de Webstation. Muestra las etiquetas del dispositivo ESP32 banda 01: velocidad, consigna, conteos, peso, presencia, temperatura, corriente, estado del motor, desviador, emergencia, modo, posición, RSSI y enlace. Los canales de salida están rotulados. El 201 ordena el motor, el 202 la consigna de 0 a 100, el 203 el desviador, el 204 la emergencia, el 205 el modo (1 automático, 0 manual), el 206 reinicia los conteos y el 207 inyecta una falla del gemelo. La tendencia de un canal se abre desde el mismo Webstation y lee el archivo histórico."));
+  bloques.push(parrafo("El control descendente sale de Webstation hacia Server y de ahí a Communicator. Communicator publica en a01/banda/01/cmd/<comando> con QoS 1. El navegador no abre un cliente MQTT. El paro de emergencia es el canal 204 en 1; el enclavamiento del módulo acompaña con motor 0 y consigna 0. Volver a poner el canal 204 en 0 no enciende el motor: la marcha se ordena otra vez con el canal 201 en 1."));
+  bloques.push(parrafo("El canal 207 solo lo atiende el gemelo. El valor 0 normaliza, 1 prepara peso alto de 820 g, 2 atasco, 3 sobrecarga, 4 sobretemperatura y 5 corte de enlace. En el ESP32 físico el atasco se fuerza con el pulsador del GPIO 26 y los potenciómetros del diagrama Wokwi recorren peso, corriente y temperatura."));
 
   bloques.push(titulo("5. Pruebas de Funcionamiento y Resultados"));
-  bloques.push(parrafo("La prueba automática está en src/verificar.js y se lanzó con npm run verificar el " + cuando + ". El script espera cada condición sobre la API, así que los números salen del sistema en marcha y no de un cálculo aparte. Después se capturaron las figuras a 1920×1080 px con la HMI abierta: operación normal, cambio de consigna y atasco."));
+  bloques.push(parrafo("La prueba automática está en src/verificar.js y se lanzó con npm run verificar el " + cuando + ". El script espera cada condición sobre el lazo MQTT, así que los números salen del gemelo en marcha y no de un cálculo aparte. Rapid SCADA no estaba instalado en el equipo, por eso esta corrida usó el espejo local de las reglas y no una sesión de Webstation. Las figuras 2 a 4 muestran ese lazo medido, con los mismos tags que la vista Banda. No son una captura de Webstation."));
   bloques.push(tabla([
     ["Prueba", "Resultado observado"],
     ["Marcha con consigna 60 %", "La velocidad real iba en " + num(prueba.marcha.velocidad_real, 1) + " % durante la rampa, con " + num(prueba.marcha.temp_motor, 1) + " °C y " + num(prueba.marcha.corriente_motor, 2) + " A."],
@@ -341,18 +338,18 @@ async function main() {
     ["R5 corte de enlace", "Con el gemelo desconectado, online = " + prueba.comunicacion.online + ". " + prueba.comunicacion.alarma + " Al volver la telemetría, la alarma se retiró."],
     ["Historial", prueba.historial.filasTelemetria + " filas de telemetría, " + prueba.historial.filasAlarmas + " de alarmas y " + prueba.historial.filasComandos + " de comandos en SQLite."],
   ], [2800, 6838]));
-  bloques.push(parrafo("En la HMI en vivo, con consigna " + t2.setpoint_velocidad + " %, la velocidad real estaba en " + num(t2.velocidad_real, 1) + " %, la carcasa en " + num(t2.temp_motor, 1) + " °C y la corriente en " + num(t2.corriente_motor, 2) + " A. El dispositivo figuraba en línea, el desviador en reposo y no había alarmas. Esa es la Figura 2."));
+  bloques.push(parrafo("En el lazo en vivo, con consigna " + t2.setpoint_velocidad + " %, la velocidad real estaba en " + num(t2.velocidad_real, 1) + " %, la carcasa en " + num(t2.temp_motor, 1) + " °C y la corriente en " + num(t2.corriente_motor, 2) + " A. El dispositivo figuraba en línea, el desviador en reposo y no había alarmas. Esos son los canales 102, 101, 107 y 108. Esa es la Figura 2."));
   bloques.push(figura("A01_fig02_dashboard.png"));
-  bloques.push(pie("Figura 2. Panel principal de la banda operando en tiempo real, con telemetría, mímico y tendencia."));
-  bloques.push(parrafo("Para el control bidireccional se movió la consigna de " + t2.setpoint_velocidad + " % a " + t3.setpoint_velocidad + " %. El registro MQTT anotó el downlink hmi → cmd/velocidad = " + t3.setpoint_velocidad + " y la velocidad real pasó a " + num(t3.velocidad_real, 1) + " %, todavía en seguimiento hacia la nueva consigna. Temperatura " + num(t3.temp_motor, 1) + " °C y corriente " + num(t3.corriente_motor, 2) + " A. El motor siguió en marcha y el desviador en cero. Esa es la Figura 3."));
+  bloques.push(pie("Figura 2. Lazo en marcha. Los mismos canales los presenta Webstation en la vista Banda."));
+  bloques.push(parrafo("Para el control bidireccional se movió la consigna de " + t2.setpoint_velocidad + " % a " + t3.setpoint_velocidad + " %. El downlink quedó en cmd/velocidad = " + t3.setpoint_velocidad + " y la velocidad real pasó a " + num(t3.velocidad_real, 1) + " %, todavía en seguimiento hacia la nueva consigna. Temperatura " + num(t3.temp_motor, 1) + " °C y corriente " + num(t3.corriente_motor, 2) + " A. El motor siguió en marcha y el desviador en cero. En Webstation esa orden es el canal 202. Esa es la Figura 3."));
   bloques.push(figura("A01_fig03_control_bidireccional.png"));
-  bloques.push(pie("Figura 3. Control bidireccional: la consigna publicada por la HMI y la velocidad real del dispositivo."));
-  bloques.push(parrafo("La falla de atasco se inyectó desde la HMI. A los cuatro segundos de objeto presente con la banda detenida, la regla publicó motor = 0. En la captura la velocidad es " + num(t4.velocidad_real, 1) + " %, el motor está en paro, la presencia vale " + t4.presencia_objeto + " y el peso frente al sensor es " + num(t4.peso_pieza, 0) + " g, dentro de rango: el paro no fue por calidad. La corriente quedó en " + num(t4.corriente_motor, 2) + " A porque el motor ya estaba suelto. La alarma visible es: " + t4Alarm(t4, figuras) + ". Esa es la Figura 4."));
+  bloques.push(pie("Figura 3. Control bidireccional: consigna publicada en cmd/velocidad y velocidad real devuelta por el dispositivo."));
+  bloques.push(parrafo("La falla de atasco se inyectó en el gemelo, el mismo efecto que el canal 207 con valor 2. A los cuatro segundos de objeto presente con la banda detenida, la regla publicó motor = 0. En la captura la velocidad es " + num(t4.velocidad_real, 1) + " %, el motor está en paro, la presencia vale " + t4.presencia_objeto + " y el peso frente al sensor es " + num(t4.peso_pieza, 0) + " g, dentro de rango: el paro no fue por calidad. La corriente quedó en " + num(t4.corriente_motor, 2) + " A porque el motor ya estaba suelto. La alarma visible es: " + t4Alarm(t4, figuras) + ". Esa es la Figura 4."));
   bloques.push(figura("A01_fig04_alarma_atasco.png"));
   bloques.push(pie("Figura 4. Respuesta al atasco simulado: alarma R2 y paro del motor ordenado por la plataforma."));
 
   bloques.push(titulo("6. Análisis Crítico de la Plataforma IoT"));
-  bloques.push(parrafo("La plataforma evaluada es el conjunto self-hosted Eclipse Mosquitto más el middleware Node.js y la HMI integrada. No es un servicio en la nube con plan gratuito limitado por número de dispositivos: el límite real es el PC donde corre y el diseño que se le dio a propósito."));
+  bloques.push(parrafo("La plataforma evaluada es Rapid SCADA 6 con Webstation, que es el dashboard integrado asignado al caso A01. Es software libre y self-hosted. El límite práctico es el PC donde corren Server, Communicator y el broker, no una cuota de un proveedor."));
   bloques.push(new Table({
     width: { size: ancho, type: WidthType.DXA },
     columnWidths: [2800, 6838],
@@ -363,16 +360,16 @@ async function main() {
         children: [celda("Criterio", 2800, { encabezado: true }), celda("Evaluación", 6838, { encabezado: true })],
       }),
       filaAnalisis("Ventajas principales", [
-        "El protocolo es MQTT estándar, así que el mismo firmware sirve con el broker embebido o con Mosquitto. El control descendente sale barato: un PUBLISH QoS 1 y un subscribe en el ESP32. Las reglas están en un archivo legible, con umbrales en src/config.js, y el historial queda en un solo archivo SQLite que se puede copiar del laboratorio. La HMI no pide una cuenta de un proveedor ni un plugin de pago.",
+        "Rapid SCADA es libre, corre en el PC del laboratorio y ya trae Webstation, histórico y usuarios. El control descendente es un comando de canal que Communicator publica por MQTT con QoS 1. Las reglas de umbral, banda muerta, retardo y enclavamiento se arman en Automatic Control sin programar el ESP32. El mismo firmware numérico sirve con este broker o con otro que respete los tópicos up/ y cmd/.",
       ]),
       filaAnalisis("Limitaciones de la capa gratuita", [
-        "No hay nube multiusuario, ni aplicaciones móviles oficiales, ni alta disponibilidad. El historial se recorta a 20 000 muestras. En esta versión de laboratorio no hay TLS ni inicio de sesión de operador: la red se asume de confianza y la autenticación fuerte está en el broker. Docker Compose es el despliegue previsto, pero en este PC no pudo ejecutarse porque Docker Desktop estaba apagado y el puerto 1883 ya tenía otro Mosquitto.",
+        "Hace falta instalar Server, Communicator, Webstation y el módulo Automatic Control; no es una cuenta en la nube. En este PC el instalador oficial no estaba disponible y Webstation no llegó a ejecutarse, así que la evidencia medida es del lazo MQTT y no de una sesión del dashboard. No hay TLS en el puerto del broker. La clave inicial de Webstation y las claves MQTT son de aula. El archivo histórico depende del disco del servidor, no de un plan gratuito con tope de dispositivos.",
       ]),
       filaAnalisis("Dificultad del control bidireccional", [
-        "Baja. La HMI no necesita un panel de botones externo ni un conector propietario. POST /api/cmd publica en a01/banda/01/cmd/# y el dispositivo, suscrito a ese filtro, mueve el actuador. La Figura 3 lo muestra: la consigna pasó a " + t3.setpoint_velocidad + " % y la velocidad real llegó a " + num(t3.velocidad_real, 1) + " % en el mismo lazo. Lo que sí hay que cuidar es el retain y no republicar el mismo comando en cada telemetría.",
+        "Media-baja una vez creado el dispositivo MQTT. El canal de salida 202 publica cmd/velocidad y el dispositivo devuelve la velocidad real en el canal 101. La Figura 3 lo muestra: la consigna pasó a " + t3.setpoint_velocidad + " % y la velocidad real llegó a " + num(t3.velocidad_real, 1) + " %. Hay que cuidar el retain, el código de comando y que la suscripción de lectura no se confunda con el tópico de escritura.",
       ]),
       filaAnalisis("Curva de aprendizaje", [
-        "Media. Hay que entender publicación y suscripción, JSON, un poco de JavaScript y el mapa de pines del ESP32. No hace falta un entorno propietario. Quien ya usó el IDE de Arduino y un broker MQTT local puede seguir el firmware y el gemelo en una sesión de laboratorio. Docker suma un paso, por eso el proyecto también arranca con npm start.",
+        "Media-alta. Hay que entender canales, etiquetas MQTT, la línea de Communicator y los disparadores del módulo, además del firmware. El Administrador concentra esa configuración y Webstation evita armar un tablero aparte. Quien ya usó el IDE de Arduino y un broker local puede seguir el gemelo; el paso nuevo es subir el proyecto A01 y escribir la clave del usuario plataforma.",
       ]),
       filaAnalisis("Recomendación de uso industrial", [
         "Sirve para una línea piloto, un banco de empaque y la supervisión de pocas bandas, con calidad por peso, consigna remota e historial del turno. No reemplaza el relé de seguridad ni el paro de emergencia cableado, y no debería ser el único control de una línea rápida si no hay un PLC o un variador que sostenga el lazo cuando se cae la red. Antes de sacarla del laboratorio corresponden TLS, claves nuevas, VLAN de planta y un criterio de retención acorde al turno.",
@@ -384,16 +381,16 @@ async function main() {
   bloques.push(parrafo("Las referencias siguen el estilo IEEE. Cubren el protocolo, el broker, el microcontrolador, las librerías del firmware y las normas de integración entre el control de planta y la supervisión."));
   [
     "[1] OASIS, “MQTT Version 3.1.1 Plus Errata 01,” OASIS Standard, dic. 2015. [En línea]. Disponible: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html",
-    "[2] R. A. Light, “Mosquitto: server and client implementation of the MQTT protocol,” Journal of Open Source Software, vol. 2, no. 13, p. 265, may. 2017, doi: 10.21105/joss.00265.",
-    "[3] Eclipse Foundation, “Eclipse Mosquitto documentation.” [En línea]. Disponible: https://mosquitto.org/documentation/",
+    "[2] Rapid Software LLC, “Rapid SCADA documentation,” versión 6. [En línea]. Disponible: https://rapidscada.net/docs/en/latest/",
+    "[3] Rapid Software LLC, “Automatic Control Module.” [En línea]. Disponible: https://rapidscada.net/docs/en/latest/modules/mod-auto-control",
     "[4] Espressif Systems, “ESP32 Series Datasheet.” [En línea]. Disponible: https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
     "[5] N. O’Leary, “PubSubClient: A client library for MQTT.” [En línea]. Disponible: https://github.com/knolleary/pubsubclient",
     "[6] B. Blanchon, “ArduinoJson.” [En línea]. Disponible: https://arduinojson.org/",
-    "[7] Docker Inc., “Compose file reference.” [En línea]. Disponible: https://docs.docker.com/reference/compose-file/",
-    "[8] D. R. Hipp, “SQLite documentation.” [En línea]. Disponible: https://www.sqlite.org/docs.html",
-    "[9] OpenJS Foundation, “Node.js documentation.” [En línea]. Disponible: https://nodejs.org/docs/latest/api/",
+    "[7] Rapid Software LLC, “MQTT Client Driver.” [En línea]. Disponible: https://github.com/RapidScada/scada-v6",
+    "[8] Eclipse Foundation, “Eclipse Mosquitto documentation.” [En línea]. Disponible: https://mosquitto.org/documentation/",
+    "[9] Espressif Systems, “ESP32 Arduino core.” [En línea]. Disponible: https://docs.espressif.com/projects/arduino-esp32/",
     "[10] IEC, IEC 62264-1:2013, Enterprise-control system integration — Part 1: Models and terminology, 2013.",
-    "[11] G. Collina y colaboradores, “Aedes: MQTT broker.” [En línea]. Disponible: https://github.com/moscajs/aedes",
+    "[11] Rapid Software LLC, “Webstation,” documentación de Rapid SCADA 6. [En línea]. Disponible: https://rapidscada.net/docs/en/latest/",
   ].forEach((texto) => bloques.push(ref(texto)));
 
   const doc = new Document({

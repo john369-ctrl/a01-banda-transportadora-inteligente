@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfDevice xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Device>
+    <DeviceNum>1</DeviceNum>
+    <Name>ESP32 banda 01</Name>
+    <Code>esp32-banda-01</Code>
+    <DevTypeID>235</DevTypeID>
+    <NumAddress xsi:nil="true" />
+    <StrAddress />
+    <CommLineNum>1</CommLineNum>
+    <Descr>Cliente MQTT. Suscribe a01/banda/01/up y publica a01/banda/01/cmd</Descr>
+  </Device>
+</ArrayOfDevice>

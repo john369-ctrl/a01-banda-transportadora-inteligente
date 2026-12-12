@@ -31,7 +31,7 @@
         <p class="kicker">UTMACH · Internet de las Cosas · Caso A01</p>
         <h1>Arquitectura IoT de la banda transportadora inteligente</h1>
       </div>
-      <p class="stack">Eclipse Mosquitto 2.0<br>MQTT v3.1.1 · JSON<br>Middleware Node.js · HMI web</p>
+      <p class="stack">Rapid SCADA 6<br>Webstation · MQTT 3.1.1<br>Control automático en el servidor</p>
     </header>
 
     <section class="layer" style="--c:#6c3483">
@@ -40,13 +40,13 @@
         <p>Operación, historial y reconocimiento de alarmas.</p>
       </div>
       <div class="cards">
-        <div class="card"><strong>HMI web</strong><span>Puerto 8080. Mímico de línea, consignas, paro y tendencias.</span></div>
-        <div class="card"><strong>WebSocket /ws</strong><span>Empuja telemetría y alarmas al navegador sin recargar.</span></div>
-        <div class="card"><strong>API REST</strong><span>POST /api/cmd traduce el botón a un PUBLISH MQTT.</span></div>
-        <div class="card"><strong>Operador</strong><span>Marcha, velocidad 0-100 %, modo auto/manual y emergencia.</span></div>
+        <div class="card"><strong>Webstation</strong><span>Dashboard integrado. Vista Banda con canales en vivo y comandos.</span></div>
+        <div class="card"><strong>Mandos</strong><span>Canales 201 a 207: motor, velocidad, desviador, emergencia y modo.</span></div>
+        <div class="card"><strong>Histórico</strong><span>Archivo de minuto, de hora y de eventos dentro de Server.</span></div>
+        <div class="card"><strong>Operador</strong><span>Usuario admin. Marcha, consigna, auto/manual y paro.</span></div>
       </div>
     </section>
-    <div class="arrow"><span class="tag down">↓ HTTP/WS :8080</span><span class="tag up">↑ estado en vivo</span></div>
+    <div class="arrow"><span class="tag down">↓ comandos de Webstation</span><span class="tag up">↑ canales y eventos</span></div>
 
     <section class="layer" style="--c:#1a5276">
       <div>
@@ -54,14 +54,14 @@
         <p>Broker, reglas, credenciales e historial.</p>
       </div>
       <div class="cards">
-        <div class="card"><strong>Eclipse Mosquitto</strong><span>Puerto 1883 interno / 1884 en este laboratorio. Usuarios y ACL.</span></div>
-        <div class="card"><strong>Motor de reglas</strong><span>R1 peso, R2 atasco, R3 temperatura con histéresis, R4 corriente, R5 enlace.</span></div>
-        <div class="card"><strong>SQLite</strong><span>Telemetría, alarmas y comandos. Tope de 20 000 muestras.</span></div>
-        <div class="card"><strong>Downlink QoS 1</strong><span>a01/banda/01/cmd/# con retain, salvo las fallas de laboratorio.</span></div>
+        <div class="card"><strong>Communicator</strong><span>Cliente MQTT usuario plataforma, puerto 1884, tópicos up/#.</span></div>
+        <div class="card"><strong>ModAutoControl</strong><span>Calidad, atasco, histéresis térmica, sobrecarga y enclavamiento.</span></div>
+        <div class="card"><strong>Server</strong><span>Canales 101-115, fórmulas 120 y 121, archivo histórico.</span></div>
+        <div class="card"><strong>Credenciales</strong><span>Broker sin anónimos. Webstation con usuario y clave.</span></div>
       </div>
     </section>
     <div class="arrow">
-      <span class="tag up">↑ Uplink a01/banda/01/telemetria · QoS 0 · JSON</span>
+      <span class="tag up">↑ Uplink a01/banda/01/up/# · valor numérico · QoS 0</span>
       <span class="tag down">↓ Downlink cmd/motor, velocidad, desviador, emergencia, modo</span>
     </div>
 
@@ -94,7 +94,7 @@
 
     <footer>
       <span>Figura de arquitectura · flujo bidireccional uplink / downlink</span>
-      <span>Self-hosted con Docker Compose · plataforma Node.js + Mosquitto</span>
+      <span>Caso A01 · Rapid SCADA 6 · dashboard integrado Webstation</span>
     </footer>
   </div>
 </body>

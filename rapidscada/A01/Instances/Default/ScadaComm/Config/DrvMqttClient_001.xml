@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MqttClientDeviceConfig>
+  <DeviceOptions>
+    <RootTopic />
+  </DeviceOptions>
+  <Subscriptions>
+    <Subscription topic="a01/banda/01/up/velocidad_real" displayName="Velocidad real" qosLevel="0" retain="false" tagCode="velocidad_real" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/setpoint_velocidad" displayName="Consigna" qosLevel="0" retain="false" tagCode="setpoint_velocidad" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/conteo_piezas" displayName="Aceptadas" qosLevel="0" retain="false" tagCode="conteo_piezas" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/conteo_rechazos" displayName="Rechazos" qosLevel="0" retain="false" tagCode="conteo_rechazos" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/peso_pieza" displayName="Peso" qosLevel="0" retain="false" tagCode="peso_pieza" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/presencia_objeto" displayName="Presencia" qosLevel="0" retain="false" tagCode="presencia_objeto" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/temp_motor" displayName="Temperatura" qosLevel="0" retain="false" tagCode="temp_motor" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/corriente_motor" displayName="Corriente" qosLevel="0" retain="false" tagCode="corriente_motor" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/estado_motor" displayName="Motor" qosLevel="0" retain="false" tagCode="estado_motor" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/estado_desviador" displayName="Desviador" qosLevel="0" retain="false" tagCode="estado_desviador" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/emergencia" displayName="Emergencia" qosLevel="0" retain="false" tagCode="emergencia" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/modo_operacion" displayName="Modo" qosLevel="0" retain="false" tagCode="modo_operacion" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/pos_pieza" displayName="Posicion" qosLevel="0" retain="false" tagCode="pos_pieza" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/wifi_rssi" displayName="RSSI" qosLevel="0" retain="false" tagCode="wifi_rssi" readOnly="true" jsEnabled="false" jsFileName="" />
+    <Subscription topic="a01/banda/01/up/enlace" displayName="Enlace" qosLevel="0" retain="false" tagCode="enlace" readOnly="true" jsEnabled="false" jsFileName="" />
+  </Subscriptions>
+  <Commands>
+    <Command topic="a01/banda/01/cmd/motor" displayName="Motor" qosLevel="1" retain="true" cmdCode="motor" />
+    <Command topic="a01/banda/01/cmd/velocidad" displayName="Velocidad" qosLevel="1" retain="true" cmdCode="velocidad" />
+    <Command topic="a01/banda/01/cmd/desviador" displayName="Desviador" qosLevel="1" retain="true" cmdCode="desviador" />
+    <Command topic="a01/banda/01/cmd/emergencia" displayName="Emergencia" qosLevel="1" retain="true" cmdCode="emergencia" />
+    <Command topic="a01/banda/01/cmd/modo" displayName="Modo" qosLevel="1" retain="true" cmdCode="modo" />
+    <Command topic="a01/banda/01/cmd/reset_conteo" displayName="Reiniciar conteos" qosLevel="1" retain="false" cmdCode="reset_conteo" />
+    <Command topic="a01/banda/01/cmd/simular" displayName="Simular falla" qosLevel="1" retain="false" cmdCode="simular" />
+  </Commands>
+</MqttClientDeviceConfig>

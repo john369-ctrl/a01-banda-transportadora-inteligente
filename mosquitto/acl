@@ -1,5 +1,6 @@
 user banda01
 topic write a01/banda/01/telemetria
+topic write a01/banda/01/up/#
 topic read a01/banda/01/cmd/#
 
 user plataforma

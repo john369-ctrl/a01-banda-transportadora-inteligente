@@ -1,10 +1,10 @@
 const config = require("./config");
 
 /**
- * Reglas de la plataforma.
- * R1 calidad de peso (solo modo auto), R2 atasco, R3 temperatura con histéresis,
- * R4 sobrecarga y R5 pérdida de telemetría.
- * El gemelo no decide estas reglas: solo obedece el downlink.
+ * Espejo de laboratorio de las reglas de Rapid SCADA.
+ * La configuración del caso A01 está en ModAutoControl.xml:
+ * calidad, atasco con retardo, temperatura con banda muerta, sobrecarga
+ * y enclavamiento de emergencia. El gemelo solo obedece el downlink.
  */
 function createRules({ publish }) {
   const state = {

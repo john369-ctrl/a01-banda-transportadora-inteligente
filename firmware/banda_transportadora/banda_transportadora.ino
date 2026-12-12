@@ -120,6 +120,30 @@ void publicar(float peso, bool presencia, float temp, float corriente, float pos
   char buffer[512];
   serializeJson(doc, buffer);
   mqtt.publish(TOPIC_TELEMETRIA, buffer);
+
+  pubNum("velocidad_real", velReal, 1);
+  pubNum("setpoint_velocidad", setpoint, 0);
+  pubNum("conteo_piezas", conteoPiezas, 0);
+  pubNum("conteo_rechazos", conteoRechazos, 0);
+  pubNum("peso_pieza", presencia ? peso : 0, 0);
+  pubNum("presencia_objeto", presencia ? 1 : 0, 0);
+  pubNum("temp_motor", temp, 1);
+  pubNum("corriente_motor", corriente, 2);
+  pubNum("estado_motor", motor ? 1 : 0, 0);
+  pubNum("estado_desviador", desviador ? 1 : 0, 0);
+  pubNum("emergencia", emergencia ? 1 : 0, 0);
+  pubNum("modo_operacion", strcmp(modo, "auto") == 0 ? 1 : 0, 0);
+  pubNum("pos_pieza", pos, 1);
+  pubNum("wifi_rssi", WiFi.RSSI(), 0);
+  pubNum("enlace", 1, 0);
+}
+
+void pubNum(const char* nombre, float valor, int decimales) {
+  char topic[64];
+  char cuerpo[16];
+  snprintf(topic, sizeof(topic), "a01/banda/01/up/%s", nombre);
+  snprintf(cuerpo, sizeof(cuerpo), "%.*f", decimales, valor);
+  mqtt.publish(topic, cuerpo);
 }
 
 void callback(char* topic, byte* payload, unsigned int length) {
@@ -139,7 +163,8 @@ void callback(char* topic, byte* payload, unsigned int length) {
       setpoint = 0;
     }
   } else if (t.endsWith("/modo")) {
-    if (strcmp(mensaje, "auto") == 0 || strcmp(mensaje, "manual") == 0) modo = mensaje;
+    if (strcmp(mensaje, "auto") == 0 || strcmp(mensaje, "1") == 0) modo = "auto";
+    if (strcmp(mensaje, "manual") == 0 || strcmp(mensaje, "0") == 0) modo = "manual";
   } else if (t.endsWith("/reset_conteo")) {
     conteoPiezas = 0;
     conteoRechazos = 0;

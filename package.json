@@ -2,7 +2,7 @@
   "name": "a01-banda-transportadora",
   "version": "1.0.0",
   "private": true,
-  "description": "Banda transportadora inteligente (A01): broker MQTT, reglas, historial y HMI.",
+  "description": "Banda transportadora inteligente (A01): Rapid SCADA, Webstation, MQTT y gemelo ESP32.",
   "scripts": {
     "start": "node src/server.js",
     "sim": "node src/sim.js",

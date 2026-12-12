@@ -14,7 +14,9 @@ const FALLAS = new Set(["normal", "atasco", "sobrecarga", "sobretemp", "desconex
 function permitido(user, accion, topic) {
   if (user === "plataforma") return topic.startsWith("a01/banda/");
   if (user === "banda01") {
-    if (accion === "publish") return topic === `${config.topicBase}/telemetria`;
+    if (accion === "publish") {
+      return topic === `${config.topicBase}/telemetria` || topic.startsWith(`${config.topicBase}/up/`);
+    }
     return topic.startsWith(`${config.topicBase}/cmd`);
   }
   if (user === "hmi") {

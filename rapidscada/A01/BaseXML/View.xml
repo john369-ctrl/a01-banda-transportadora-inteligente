@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfView xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <View>
+    <ViewID>1</ViewID>
+    <Path>Banda\</Path>
+    <ViewTypeID xsi:nil="true" />
+    <Title>Banda transportadora</Title>
+    <Ord>1</Ord>
+    <Hidden>false</Hidden>
+    <ObjNum>1</ObjNum>
+  </View>
+  <View>
+    <ViewID>2</ViewID>
+    <Path>Banda\Banda.tbl</Path>
+    <ViewTypeID xsi:nil="true" />
+    <Title>Banda</Title>
+    <Ord>2</Ord>
+    <Hidden>false</Hidden>
+    <ObjNum>1</ObjNum>
+  </View>
+</ArrayOfView>
