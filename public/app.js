@@ -55,8 +55,7 @@ function pintar(estado) {
   pesoEl.className = "kpi" + (fuera ? " bad" : t.presencia_objeto ? " good" : "");
 
   $("motor-vis").classList.toggle("on", t.estado_motor === 1 && t.emergencia !== 1);
-  $("belt").classList.toggle("run", t.velocidad_real > 1);
-  $("belt").style.animationDuration = t.velocidad_real > 1 ? `${Math.max(0.15, 40 / t.velocidad_real)}s` : "0.6s";
+  animarBanda(Number(t.velocidad_real) || 0);
   $("paddle").classList.toggle("on", t.estado_desviador === 1);
   $("line").classList.toggle("estop", t.emergencia === 1);
   $("mimic") && $("line").parentElement.classList.toggle("estop", t.emergencia === 1);
@@ -82,25 +81,33 @@ function pintar(estado) {
   }
 
   const lista = $("alarmas");
-  lista.innerHTML = "";
-  if (!estado.alarmas || estado.alarmas.length === 0) {
-    lista.innerHTML = '<li class="vacio">Sin alarmas activas</li>';
-  } else {
-    for (const alarma of estado.alarmas) {
-      const li = document.createElement("li");
-      li.textContent = alarma.mensaje;
-      lista.appendChild(li);
+  const firmaAlarmas = (estado.alarmas || []).map((alarma) => alarma.mensaje).join("|") || "vacio";
+  if (lista.dataset.firma !== firmaAlarmas) {
+    lista.dataset.firma = firmaAlarmas;
+    lista.innerHTML = "";
+    if (!estado.alarmas || estado.alarmas.length === 0) {
+      lista.innerHTML = '<li class="vacio">Sin alarmas activas</li>';
+    } else {
+      for (const alarma of estado.alarmas) {
+        const li = document.createElement("li");
+        li.textContent = alarma.mensaje;
+        lista.appendChild(li);
+      }
     }
   }
 
   const log = $("cmd-log");
-  log.innerHTML = "";
-  for (const cmd of estado.comandos || []) {
-    const li = document.createElement("li");
-    li.className = "down";
-    const hora = new Date(cmd.ts).toLocaleTimeString("es-EC", { hour12: false });
-    li.textContent = `${hora}  ${cmd.origen}  →  ${cmd.topico.split("/").slice(-2).join("/")} = ${cmd.payload}`;
-    log.appendChild(li);
+  const firmaCmd = (estado.comandos || []).map((cmd) => `${cmd.ts}|${cmd.payload}`).join("|");
+  if (log.dataset.firma !== firmaCmd) {
+    log.dataset.firma = firmaCmd;
+    log.innerHTML = "";
+    for (const cmd of estado.comandos || []) {
+      const li = document.createElement("li");
+      li.className = "down";
+      const hora = new Date(cmd.ts).toLocaleTimeString("es-EC", { hour12: false });
+      li.textContent = `${hora}  ${cmd.origen}  →  ${cmd.topico.split("/").slice(-2).join("/")} = ${cmd.payload}`;
+      log.appendChild(li);
+    }
   }
 
   serie.vel.push(Number(t.velocidad_real));
@@ -121,8 +128,12 @@ function dibujar() {
   const altoCss = canvas.clientHeight;
   if (!anchoCss || !altoCss) return;
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.floor(anchoCss * dpr);
-  canvas.height = Math.floor(altoCss * dpr);
+  const pxAncho = Math.floor(anchoCss * dpr);
+  const pxAlto = Math.floor(altoCss * dpr);
+  if (canvas.width !== pxAncho || canvas.height !== pxAlto) {
+    canvas.width = pxAncho;
+    canvas.height = pxAlto;
+  }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, anchoCss, altoCss);
@@ -152,6 +163,17 @@ function trazo(ctx, datos, color, ancho, alto, maximo) {
     else ctx.lineTo(x, y);
   });
   ctx.stroke();
+}
+
+function animarBanda(velocidad) {
+  const belt = $("belt");
+  const corre = velocidad > 1;
+  if (belt.classList.contains("run") !== corre) belt.classList.toggle("run", corre);
+  if (!corre) return;
+  const animacion = belt.getAnimations()[0];
+  if (!animacion) return;
+  const tasa = Math.max(0.4, Math.min(3.2, velocidad / 45));
+  if (Math.abs(animacion.playbackRate - tasa) > 0.08) animacion.playbackRate = tasa;
 }
 
 function conectar() {

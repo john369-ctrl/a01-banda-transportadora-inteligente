@@ -136,6 +136,18 @@ bloques.push(new Paragraph({
 bloques.push(parrafo("Este manual abre el caso A01 delante del ingeniero: Rapid SCADA 6, el dashboard integrado Webstation, el enlace MQTT y las fallas. El gemelo se comporta como el ESP32 y obedece los mismos comandos. No hace falta el banco físico."));
 bloques.push(parrafo("En esta computadora Webstation ya queda en http://localhost:5000. Usuario admin, clave scada. Proyecto: rapidscada/A01/A01.rsproj. Repositorio: https://github.com/john369-ctrl/a01-banda-transportadora-inteligente"));
 
+bloques.push(titulo("Enlaces del día de la exposición"));
+bloques.push(parrafo("Abra estos dos enlaces y déjelos en pestañas distintas. El primero es la plataforma que pide el caso. El segundo es la banda que se ve mover. Si alguno no carga, haga doble clic en iniciar_webstation.bat, espere unos diez segundos y vuelva a abrirlos."));
+bloques.push(tabla([
+  ["Qué abrir", "Enlace"],
+  ["Webstation, vista Banda", "http://localhost:5000"],
+  ["Usuario de Webstation", "admin"],
+  ["Clave de Webstation", "scada"],
+  ["Mímico: la banda en movimiento", "http://127.0.0.1:8080"],
+  ["Repositorio", "https://github.com/john369-ctrl/a01-banda-transportadora-inteligente"],
+  ["Si las páginas no abren", "Doble clic en iniciar_webstation.bat"],
+], [4200, 5438]));
+
 bloques.push(titulo("1. Antes de entrar al aula"));
 bloques.push(paso("1", "Instale Rapid SCADA 6 para Windows, con Server, Communicator y Webstation. Si en Server, Modules no aparece Automatic Control, instale ese módulo. La clave inicial de Webstation es admin / scada. Cámbiela después de la defensa."));
 bloques.push(paso("2", "Confirme que Node.js está instalado. En una terminal, node -v debe responder una versión. En la carpeta del proyecto, si viene de GitHub, ejecute npm install una sola vez."));
@@ -177,14 +189,14 @@ bloques.push(paso("2", "Envíe el canal 207 con valor 1. La siguiente pieza sale
 bloques.push(paso("3", "Cuando el canal 106, presencia, valga 1, el canal 105 muestra cerca de 820. El canal 121 pasa a 1 y el módulo ordena el desviador."));
 bloques.push(paso("4", "El canal 110 pasa a 1 y, al salir la pieza, el canal 104 de rechazos suma uno."));
 bloques.push(paso("5", "Para el modo manual, envíe el canal 205 con valor 0 y otra vez el 207 con valor 1. El aviso puede existir, pero el desviador no debe activarse solo. Vuelva el canal 205 a 1."));
-bloques.push(decir("La regla de calidad está en Automatic Control. El dispositivo solo obedece cmd/desviador."));
+bloques.push(decir("La regla de calidad está escrita en ModAutoControl.xml. En este equipo el módulo está instalado, pero sin clave de registro no ejecuta. El mismo umbral corre en src/rules.js, publica cmd/desviador y Webstation muestra el canal 110 en 1."));
 
 bloques.push(titulo("6. Demostrar atasco, sobrecarga y temperatura"));
 bloques.push(paso("1", "Con el motor en marcha, envíe el canal 207 con valor 2. La presencia queda en 1 y la velocidad cae a 0. A los cuatro segundos el canal 109 pasa a 0: el módulo paró el motor."));
 bloques.push(paso("2", "Envíe el canal 207 con valor 0 y otra vez el 201 con valor 1."));
 bloques.push(paso("3", "Envíe el canal 207 con valor 3. La corriente supera 2,8 A y, cerca de un segundo después, el motor queda en 0."));
 bloques.push(paso("4", "Normalice con el canal 207 en 0, dé marcha con el 201 en 1 y suba el 202 a 80. Envíe el canal 207 con valor 4. Sobre 70 °C el módulo baja la consigna a 30. La banda muerta suelta el aviso al bajar a 60 °C. Si llega a 80 °C, el motor se detiene y no arranca solo."));
-bloques.push(decir("El retardo del atasco y la banda muerta de la temperatura están en el módulo del servidor, no en el ESP32."));
+bloques.push(decir("El retardo del atasco y la banda muerta de la temperatura están escritos en ModAutoControl.xml. En este equipo los aplica src/rules.js, con los mismos segundos y los mismos grados. El ESP32 no decide el rechazo."));
 
 bloques.push(titulo("7. Demostrar el enlace y la emergencia"));
 bloques.push(paso("1", "Envíe el canal 207 con valor 5. El gemelo deja de publicar unos doce segundos. A los ocho, Server marca el dispositivo no confiable y el canal de enlace deja de renovarse."));
@@ -193,18 +205,52 @@ bloques.push(paso("3", "Con la banda en marcha, envíe el canal 204 con valor 1.
 bloques.push(paso("4", "Envíe el canal 204 con valor 0. La banda no arranca. Envíe el canal 201 con valor 1 para mostrar que el rearranque lo decide el operador."));
 bloques.push(decir("Este paro es de supervisión. El corte de potencia de la máquina sigue siendo el pulsador cableado."));
 
-bloques.push(titulo("8. Cerrar"));
+bloques.push(titulo("8. Para qué sirve Rapid SCADA"));
+bloques.push(parrafo("Rapid SCADA es el sistema de supervisión del caso. No dibuja la banda: vigila el proceso. Webstation es su pantalla. Communicator habla MQTT con el dispositivo. Server guarda los canales, el histórico y los eventos. El operador mira números, manda marchas y consulta la tendencia sin abrir el código."));
+bloques.push(parrafo("El mímico de http://127.0.0.1:8080 es la maqueta visual del laboratorio. Sirve para que se vea la caja avanzar, el motor girar y el desviador moverse. La nota la pone Webstation. Si los dos no coinciden, manda el valor de la vista Banda."));
+
+bloques.push(titulo("9. Cómo se conectan el uno con el otro"));
+bloques.push(paso("1", "El gemelo, o el ESP32 real, publica cada medio segundo en a01/banda/01/up/velocidad_real, up/peso_pieza y el resto de tags. También manda un JSON en a01/banda/01/telemetria, que usa el mímico."));
+bloques.push(paso("2", "Communicator, con el usuario plataforma y el puerto 1884, se suscribe a esos tópicos y entrega cada número a Server. Ahí nace el canal 101, el 105, el 115 y los demás."));
+bloques.push(paso("3", "Webstation solo lee Server. Por eso la vista Banda muestra lo mismo que el mímico, con el redondeo del instante."));
+bloques.push(paso("4", "Un comando hace el camino inverso. El cohete de Webstation llega a Server, Communicator publica a01/banda/01/cmd/motor o cmd/velocidad, y el gemelo aplica el valor. El mímico se entera por el mismo broker, en el WebSocket del puerto 8080."));
+bloques.push(parrafo("No hay un cable entre las dos ventanas del navegador. Las dos miran el broker de 127.0.0.1:1884. Por eso un 1 escrito en el canal 201 enciende la banda de la otra pestaña."));
+
+bloques.push(titulo("10. Cómo se programó"));
+bloques.push(tabla([
+  ["Pieza", "Dónde está y qué hace"],
+  ["Gemelo", "src/sim.js. Publica los tags numéricos y obedece cmd/. Acepta modo 1 o 0, y el canal simular de 0 a 5."],
+  ["Reglas de laboratorio", "src/rules.js y los umbrales de src/config.js. Mismo criterio que el XML: peso 350 a 650 g, atasco 4 s, 70 °C, 80 °C y 2,8 A."],
+  ["Página visual", "public/index.html, public/app.js y public/styles.css. Dibuja la banda y manda los botones al broker."],
+  ["Firmware", "firmware/banda_transportadora/banda_transportadora.ino. El mismo contrato, para el ESP32 físico y Wokwi."],
+  ["Canales y MQTT", "rapidscada/A01/. DrvMqttClient_001.xml suscribe up/ y publica cmd/. Cnl.xml define los canales 101 a 207."],
+  ["Reglas del caso", "rapidscada/A01/Instances/Default/ScadaServer/Config/ModAutoControl.xml. Es la configuración pedida. El módulo carga, pero sin clave de registro no corre."],
+  ["Arranque", "iniciar_webstation.bat levanta el broker, el gemelo, Server, Communicator y Webstation, y abre http://localhost:5000."],
+], [2800, 6838]));
+
+bloques.push(titulo("11. Cómo cambiar un valor"));
+bloques.push(subtitulo("Cambiar la velocidad el día de la exposición"));
+bloques.push(paso("1", "En Webstation, canal 202, cohete rojo, escriba un número de 0 a 100 y pulse Execute. La vista Banda y el mímico pasan a esa consigna."));
+bloques.push(paso("2", "En el mímico también vale el deslizador Consigna de velocidad. Publica el mismo cmd/velocidad. No hace falta tocar código."));
+bloques.push(paso("3", "Marcha y paro: canal 201 en 1 o en 0. En el mímico son los botones Marcha y Paro."));
+bloques.push(subtitulo("Cambiar un umbral"));
+bloques.push(parrafo("El peso aceptado está en src/config.js, pesoMinG y pesoMaxG, hoy 350 y 650. La temperatura de aviso es tempAlarmaC 70, la de suelta 60 y la de paro 80. La corriente de paro es corrienteMaxA 2.8. El atasco espera jamSamples muestras de 500 ms, hoy 8, o sea 4 s. Si se cambia un número ahí, hay que cambiar el mismo número en ModAutoControl.xml, en el disparador del canal 120, 121, 107 o 108, para que la configuración del caso y el espejo de laboratorio no se contradigan. Después se reinicia la ventana negra del proyecto."));
+bloques.push(subtitulo("Cambiar el modo o inyectar una falla"));
+bloques.push(parrafo("Canal 205: 1 automático, 0 manual. En manual el peso fuera de rango no mueve el desviador. Canal 207: 0 normal, 1 peso de 820 g, 2 atasco, 3 sobrecarga, 4 sobretemperatura, 5 corte de enlace. En el mímico son los botones de Pruebas de laboratorio. Esas pruebas solo las atiende el gemelo."));
+
+bloques.push(titulo("12. Cerrar"));
 bloques.push(paso("1", "Abra la tendencia de los canales 101, 107 y 108. Esa curva sale del archivo histórico de Server."));
 bloques.push(paso("2", "Si piden la configuración, muestre ModAutoControl.xml, DrvMqttClient_001.xml y el firmware."));
 bloques.push(paso("3", "Si piden el repositorio, abra https://github.com/john369-ctrl/a01-banda-transportadora-inteligente"));
 bloques.push(paso("4", "Para apagar, detenga Webstation, Communicator y Server, y cierre las dos ventanas negras."));
 
-bloques.push(titulo("9. Si algo no se ve"));
+bloques.push(titulo("13. Si algo no se ve"));
 bloques.push(tabla([
   ["Síntoma", "Qué hacer"],
   ["Webstation no abre", "Confirme que el servicio o el sitio de Webstation está iniciado. El usuario inicial es admin y la clave scada."],
   ["La vista Banda no tiene datos", "Revise la línea MQTT: 127.0.0.1, puerto 1884, usuario plataforma, clave PlataformaA01-2026. Transmita de nuevo la configuración."],
-  ["El puerto 1884 está en uso", "Cierre las ventanas negras anteriores y vuelva a ejecutar iniciar.bat."],
+  ["El puerto 1884 está en uso", "Cierre las ventanas negras anteriores y vuelva a ejecutar iniciar_webstation.bat."],
+  ["La banda del mímico se traba", "Recargue http://127.0.0.1:8080. La animación no debe reiniciarse en cada telemetría."],
   ["El desviador no actúa", "El canal 205 debe estar en 1. El peso alto es la pieza siguiente, no la que ya está en el sensor."],
   ["Después de una falla no camina", "Canal 207 en 0 y después canal 201 en 1. Quitar la emergencia no enciende el motor."],
   ["No aparece el módulo de reglas", "Instale Automatic Control y vuelva a transmitir ModAutoControl.xml."],

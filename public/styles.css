@@ -147,7 +147,7 @@ time { font-variant-numeric: tabular-nums; color: var(--muted); }
   display: none; align-items: center; justify-content: center;
   font-size: 11px; color: #1b1206;
 }
-.box.show { display: flex; }
+.box.show { display: flex; transition: left 0.45s linear; }
 .box.bad { background: #e15b68; border-color: #ffd0d4; color: white; }
 .bins { display: flex; flex-direction: column; gap: 8px; }
 .bin { padding: 8px 4px; }
