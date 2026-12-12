@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A01 · Banda transportadora inteligente</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <span class="stripe" aria-hidden="true"></span>
+        <div>
+          <p class="uni">Universidad Técnica de Machala · Internet de las Cosas</p>
+          <h1>A01 · Banda transportadora inteligente</h1>
+        </div>
+      </div>
+      <div class="top-meta">
+        <div class="pill" id="badge-online">Conectando</div>
+        <div class="pill ghost" id="badge-modo">AUTO</div>
+        <time id="reloj">--:--:--</time>
+      </div>
+    </header>
+
+    <main class="middle">
+      <section class="left">
+        <article class="panel mimic">
+          <div class="panel-h">
+            <h2>Línea de empaque</h2>
+            <span id="device-label">esp32-banda-01</span>
+          </div>
+          <div class="line" id="line">
+            <div class="motor-box" id="motor-vis">
+              <div class="pulley"></div>
+              <span>MOTOR</span>
+            </div>
+            <div class="track">
+              <div class="belt" id="belt"></div>
+              <div class="gantry">IR</div>
+              <div class="paddle" id="paddle"><span>DESV</span></div>
+              <div class="box" id="box"><b id="box-w">—</b></div>
+            </div>
+            <div class="bins">
+              <div class="bin ok"><small>Aceptadas</small><strong id="n-ok">0</strong></div>
+              <div class="bin nok"><small>Rechazo</small><strong id="n-nok">0</strong></div>
+            </div>
+          </div>
+          <p class="estop-banner" id="estop-banner">PARO DE EMERGENCIA ACTIVO</p>
+        </article>
+
+        <div class="kpis">
+          <article class="kpi"><span>Velocidad real</span><strong id="vel-real">—</strong><small>% PWM</small></article>
+          <article class="kpi"><span>Consigna</span><strong id="vel-set">—</strong><small>%</small></article>
+          <article class="kpi"><span>Temperatura</span><strong id="temp">—</strong><small>°C · alarma 70</small></article>
+          <article class="kpi"><span>Corriente</span><strong id="corriente">—</strong><small>A · paro 2,8</small></article>
+          <article class="kpi"><span>Peso en sensor</span><strong id="peso">—</strong><small id="peso-rango">g · 350 a 650</small></article>
+          <article class="kpi"><span>Producción</span><strong id="ppm">—</strong><small>piezas / min</small></article>
+        </div>
+      </section>
+
+      <section class="right">
+        <article class="panel">
+          <div class="panel-h"><h2>Control descendente</h2></div>
+          <div class="controls">
+            <button id="btn-motor" class="btn motor" type="button">Marcha</button>
+            <button id="btn-emergencia" class="btn stop" type="button">Paro de emergencia</button>
+            <button id="btn-reponer" class="btn ghost" type="button">Reponer</button>
+            <div class="modes">
+              <button id="btn-auto" class="btn small on" type="button">Auto</button>
+              <button id="btn-manual" class="btn small" type="button">Manual</button>
+            </div>
+            <label class="slider">
+              Consigna de velocidad <b id="slider-val">40 %</b>
+              <input id="rango-vel" type="range" min="0" max="100" value="40">
+            </label>
+            <div class="row-btns">
+              <button id="btn-ack" class="btn small" type="button">Reconocer alarmas</button>
+              <button id="btn-reset" class="btn small" type="button">Reset conteo</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel grow">
+          <div class="panel-h"><h2>Alarmas de plataforma</h2></div>
+          <ul id="alarmas" class="alarmas"><li class="vacio">Sin alarmas activas</li></ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-h"><h2>Tráfico MQTT</h2><span>QoS 1 · retain en comandos</span></div>
+          <ul id="cmd-log" class="log"></ul>
+        </article>
+
+        <article class="panel">
+          <div class="panel-h"><h2>Pruebas de laboratorio</h2><span>solo gemelo digital</span></div>
+          <div class="lab">
+            <button id="btn-peso" type="button">Peso alto</button>
+            <button id="btn-atasco" type="button">Atasco</button>
+            <button id="btn-sobrecarga" type="button">Sobrecarga</button>
+            <button id="btn-sobretemp" type="button">Sobretemp.</button>
+            <button id="btn-corte" type="button">Corte de enlace</button>
+            <button id="btn-normal" type="button">Normalizar</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <section class="panel chart-panel">
+      <div class="panel-h">
+        <h2>Tendencia reciente</h2>
+        <div class="leyenda">
+          <span class="c-vel">Velocidad %</span>
+          <span class="c-temp">Temperatura °C</span>
+          <span class="c-amp">Corriente ×10 A</span>
+        </div>
+      </div>
+      <canvas id="tendencia"></canvas>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

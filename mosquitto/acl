@@ -1,0 +1,11 @@
+user banda01
+topic write a01/banda/01/telemetria
+topic read a01/banda/01/cmd/#
+
+user plataforma
+topic readwrite a01/banda/#
+
+user hmi
+topic read a01/banda/01/telemetria
+topic read a01/banda/01/alarmas
+topic write a01/banda/01/cmd/#

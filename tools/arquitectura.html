@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Arquitectura A01</title>
+  <style>
+    html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f4f7fb; font-family: "Segoe UI", Calibri, sans-serif; color: #1c2833; }
+    .page { height: 1080px; padding: 36px 48px 28px; box-sizing: border-box; display: flex; flex-direction: column; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; }
+    .kicker { margin: 0; letter-spacing: 0.14em; text-transform: uppercase; color: #1a5276; font-size: 14px; font-weight: 700; }
+    h1 { margin: 4px 0 0; font-size: 34px; }
+    .stack { margin: 0; text-align: right; color: #566573; font-size: 16px; line-height: 1.45; }
+    .layer { display: grid; grid-template-columns: 210px 1fr; gap: 16px; background: white; border: 1px solid #d5dde6; border-left: 10px solid var(--c); border-radius: 14px; padding: 14px 16px; min-height: 132px; }
+    .layer h2 { margin: 0 0 6px; font-size: 20px; }
+    .layer p { margin: 0; color: #566573; font-size: 14px; line-height: 1.35; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card { background: #f8fafc; border: 1px solid #d5dde6; border-radius: 10px; padding: 10px 12px; }
+    .card strong { display: block; font-size: 16px; margin-bottom: 4px; }
+    .card span { display: block; color: #34495e; font-size: 13.5px; line-height: 1.35; }
+    .arrow { display: flex; justify-content: center; gap: 28px; padding: 6px 0 6px 226px; }
+    .tag { font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+    .up { color: #1a5276; background: #d6eaf8; }
+    .down { color: #9a6b00; background: #fdebd0; }
+    footer { margin-top: auto; display: flex; justify-content: space-between; color: #5d6d7e; font-size: 14px; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <p class="kicker">UTMACH · Internet de las Cosas · Caso A01</p>
+        <h1>Arquitectura IoT de la banda transportadora inteligente</h1>
+      </div>
+      <p class="stack">Eclipse Mosquitto 2.0<br>MQTT v3.1.1 · JSON<br>Middleware Node.js · HMI web</p>
+    </header>
+
+    <section class="layer" style="--c:#6c3483">
+      <div>
+        <h2>4. Aplicación</h2>
+        <p>Operación, historial y reconocimiento de alarmas.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><strong>HMI web</strong><span>Puerto 8080. Mímico de línea, consignas, paro y tendencias.</span></div>
+        <div class="card"><strong>WebSocket /ws</strong><span>Empuja telemetría y alarmas al navegador sin recargar.</span></div>
+        <div class="card"><strong>API REST</strong><span>POST /api/cmd traduce el botón a un PUBLISH MQTT.</span></div>
+        <div class="card"><strong>Operador</strong><span>Marcha, velocidad 0-100 %, modo auto/manual y emergencia.</span></div>
+      </div>
+    </section>
+    <div class="arrow"><span class="tag down">↓ HTTP/WS :8080</span><span class="tag up">↑ estado en vivo</span></div>
+
+    <section class="layer" style="--c:#1a5276">
+      <div>
+        <h2>3. Plataforma</h2>
+        <p>Broker, reglas, credenciales e historial.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><strong>Eclipse Mosquitto</strong><span>Puerto 1883 interno / 1884 en este laboratorio. Usuarios y ACL.</span></div>
+        <div class="card"><strong>Motor de reglas</strong><span>R1 peso, R2 atasco, R3 temperatura con histéresis, R4 corriente, R5 enlace.</span></div>
+        <div class="card"><strong>SQLite</strong><span>Telemetría, alarmas y comandos. Tope de 20 000 muestras.</span></div>
+        <div class="card"><strong>Downlink QoS 1</strong><span>a01/banda/01/cmd/# con retain, salvo las fallas de laboratorio.</span></div>
+      </div>
+    </section>
+    <div class="arrow">
+      <span class="tag up">↑ Uplink a01/banda/01/telemetria · QoS 0 · JSON</span>
+      <span class="tag down">↓ Downlink cmd/motor, velocidad, desviador, emergencia, modo</span>
+    </div>
+
+    <section class="layer" style="--c:#b7950b">
+      <div>
+        <h2>2. Red</h2>
+        <p>Transporte entre la planta y el servidor.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><strong>Wi-Fi 2,4 GHz</strong><span>IEEE 802.11. El ESP32 publica el RSSI en cada trama.</span></div>
+        <div class="card"><strong>MQTT 3.1.1</strong><span>Publicación/suscripción. Sin acceso anónimo.</span></div>
+        <div class="card"><strong>Tópicos A01</strong><span>Un dispositivo: esp32-banda-01. Base a01/banda/01.</span></div>
+        <div class="card"><strong>Seguridad de lab</strong><span>Usuario/clave por rol. TLS 8883 queda para planta real.</span></div>
+      </div>
+    </section>
+    <div class="arrow"><span class="tag up">↑ sensores y estado</span><span class="tag down">↓ actuadores</span></div>
+
+    <section class="layer" style="--c:#1e8449">
+      <div>
+        <h2>1. Dispositivos</h2>
+        <p>ESP32 DevKit V1, sensores de la línea y actuadores.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><strong>ESP32 DevKit V1</strong><span>Firmware Arduino. Protecciones locales de paro si se cae el enlace.</span></div>
+        <div class="card"><strong>Sensores</strong><span>Barrera IR, celda de carga, NTC de carcasa, ACS712 y tacómetro.</span></div>
+        <div class="card"><strong>Actuadores</strong><span>Motor DC con PWM, desviador de rechazo y lámpara de alarma.</span></div>
+        <div class="card"><strong>Gemelo digital</strong><span>Mismo contrato MQTT para probar sin el banco físico. Wokwi incluido.</span></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Figura de arquitectura · flujo bidireccional uplink / downlink</span>
+      <span>Self-hosted con Docker Compose · plataforma Node.js + Mosquitto</span>
+    </footer>
+  </div>
+</body>
+</html>

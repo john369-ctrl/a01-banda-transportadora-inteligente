@@ -1,0 +1,50 @@
+# Despliegue de referencia (self-hosted).
+# El puerto del host es 1884 porque en el laboratorio 1883 ya está ocupado.
+# En un equipo libre se puede publicar "1883:1883".
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.21
+    container_name: a01-mosquitto
+    user: "0:0"
+    ports:
+      - "1884:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - mosquitto_data:/mosquitto/data
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mosquitto_passwd -b -c /mosquitto/config/passwd banda01 BandaA01-2026
+        mosquitto_passwd -b /mosquitto/config/passwd plataforma PlataformaA01-2026
+        mosquitto_passwd -b /mosquitto/config/passwd hmi HmiA01-2026
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
+
+  plataforma:
+    build: .
+    container_name: a01-plataforma
+    ports:
+      - "8080:8080"
+    environment:
+      MQTT_EMBEDDED: "0"
+      MQTT_URL: mqtt://mosquitto:1883
+      PORT: "8080"
+    depends_on:
+      - mosquitto
+    volumes:
+      - a01_data:/app/data
+
+  simulador:
+    build: .
+    container_name: a01-simulador
+    environment:
+      MQTT_URL: mqtt://mosquitto:1883
+    depends_on:
+      - mosquitto
+      - plataforma
+    command: ["node", "src/sim.js"]
+    profiles: ["sim"]
+
+volumes:
+  mosquitto_data:
+  a01_data:

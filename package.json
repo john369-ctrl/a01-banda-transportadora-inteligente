@@ -1,0 +1,24 @@
+{
+  "name": "a01-banda-transportadora",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Banda transportadora inteligente (A01): broker MQTT, reglas, historial y HMI.",
+  "scripts": {
+    "start": "node src/server.js",
+    "sim": "node src/sim.js",
+    "verificar": "node src/verificar.js",
+    "capturas": "node tools/capturas.js",
+    "informe": "node tools/llenar_informe.js"
+  },
+  "dependencies": {
+    "aedes": "^1.0.1",
+    "express": "^4.21.2",
+    "mqtt": "^5.10.4",
+    "sql.js": "^1.12.0",
+    "ws": "^8.18.1"
+  },
+  "devDependencies": {
+    "docx": "^9.5.0",
+    "puppeteer-core": "^24.8.2"
+  }
+}

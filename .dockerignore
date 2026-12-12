@@ -1,0 +1,9 @@
+node_modules
+data
+img
+resultados
+tools
+firmware
+wokwi
+*.docx
+.git
