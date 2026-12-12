@@ -48,7 +48,7 @@
       </LineOptions>
       <Channel type="MqttClient" driver="DrvCnlMqtt">
         <Option name="ClientID" value="rapidscada-a01" />
-        <Option name="Password" value="" />
+        <Option name="Password" value="2827E2495133028E7AF094B076B90AB6FF0C8E4C784B0901550E6EBF5640624D" />
         <Option name="Port" value="1884" />
         <Option name="ProtocolVersion" value="V311" />
         <Option name="Server" value="127.0.0.1" />

@@ -134,7 +134,7 @@ bloques.push(new Paragraph({
   })],
 }));
 bloques.push(parrafo("Este manual abre el caso A01 delante del ingeniero: Rapid SCADA 6, el dashboard integrado Webstation, el enlace MQTT y las fallas. El gemelo se comporta como el ESP32 y obedece los mismos comandos. No hace falta el banco físico."));
-bloques.push(parrafo("Proyecto de la plataforma: rapidscada/A01/A01.rsproj. Repositorio: https://github.com/john369-ctrl/a01-banda-transportadora-inteligente"));
+bloques.push(parrafo("En esta computadora Webstation ya queda en http://localhost:5000. Usuario admin, clave scada. Proyecto: rapidscada/A01/A01.rsproj. Repositorio: https://github.com/john369-ctrl/a01-banda-transportadora-inteligente"));
 
 bloques.push(titulo("1. Antes de entrar al aula"));
 bloques.push(paso("1", "Instale Rapid SCADA 6 para Windows, con Server, Communicator y Webstation. Si en Server, Modules no aparece Automatic Control, instale ese módulo. La clave inicial de Webstation es admin / scada. Cámbiela después de la defensa."));
@@ -143,13 +143,11 @@ bloques.push(paso("3", "Cierre ventanas negras viejas del proyecto. El broker de
 bloques.push(paso("4", "Tenga a mano el informe Word. El ingeniero puede pedir el enlace de GitHub y la carpeta rapidscada/A01."));
 
 bloques.push(titulo("2. Abrir el sistema"));
-bloques.push(paso("1", "En la carpeta del proyecto haga doble clic en iniciar.bat. Deje abiertas las dos ventanas. La primera levanta el broker MQTT. La segunda es el gemelo esp32-banda-01."));
-bloques.push(paso("2", "Abra el Administrador de Rapid SCADA y cargue rapidscada/A01/A01.rsproj."));
-bloques.push(paso("3", "Entre a la línea MQTT banda. El servidor es 127.0.0.1, el puerto 1884 y el usuario plataforma. Escriba la clave PlataformaA01-2026 y guarde, para que el Administrador la cifre."));
-bloques.push(paso("4", "Transmita la configuración a la instancia y arranque Server, Communicator y Webstation."));
-bloques.push(paso("5", "Abra Webstation, inicie sesión con admin y la clave scada, y entre a la vista Banda. Las etiquetas del dispositivo ESP32 banda 01 deben moverse: velocidad, temperatura, corriente y enlace en 1."));
-bloques.push(nota("Si las etiquetas quedan vacías, Communicator no llegó al broker. Revise el puerto 1884, el usuario plataforma y que la ventana del gemelo siga abierta."));
-bloques.push(decir("Esta es Webstation, el dashboard integrado del caso A01. El gemelo publica cada tag en a01/banda/01/up y Communicator lo lleva al canal."));
+bloques.push(paso("1", "Abra el navegador en http://localhost:5000. Si la página no carga, haga doble clic en iniciar_webstation.bat y espere a que se abra sola."));
+bloques.push(paso("2", "Inicie sesión con el usuario admin y la clave scada."));
+bloques.push(paso("3", "Queda abierta la vista Banda. La primera fila es el dispositivo ESP32 banda 01. Enlace debe valer 1 y la temperatura debe moverse alrededor de 32 °C o más si el motor está en marcha."));
+bloques.push(nota("Si Enlace no vale 1, cierre las ventanas negras viejas y vuelva a ejecutar iniciar_webstation.bat. El broker usa el puerto 1884."));
+bloques.push(decir("Esta es Webstation, el dashboard integrado del caso A01. El gemelo publica cada tag y Communicator lo muestra en el canal."));
 
 bloques.push(titulo("3. Recorrido de Webstation"));
 bloques.push(parrafo("En la vista Banda, señale estas filas. El número es el canal:"));
@@ -167,9 +165,9 @@ bloques.push(tabla([
 bloques.push(decir("El comando no sale del navegador hacia el pin. Webstation se lo entrega a Server, Communicator lo publica en cmd/ y el gemelo confirma el estado en el canal de entrada."));
 
 bloques.push(titulo("4. Demostrar la marcha y la velocidad"));
-bloques.push(paso("1", "Envíe el comando del canal 201 con valor 1."));
+bloques.push(paso("1", "En la fila Orden de motor, canal 201, pulse el cohete rojo. Escriba 1 y pulse Execute."));
 bloques.push(paso("2", "El canal 109, estado del motor, pasa a 1. El canal 101, velocidad real, sube hacia la consigna. La corriente, canal 108, se acerca a 1 A."));
-bloques.push(paso("3", "Envíe el canal 202 con valor 85. El canal 102 pasa a 85 y el 101 lo sigue sin saltar de golpe."));
+bloques.push(paso("3", "En Orden de velocidad, canal 202, pulse el cohete, escriba 85 y pulse Execute. El canal 102 pasa a 85 y el 101 lo sigue sin saltar de golpe."));
 bloques.push(paso("4", "Baje el canal 202 a 40. La velocidad real baja hacia 40."));
 bloques.push(nota("Hay ida y vuelta: el comando cambia la consigna y la siguiente telemetría devuelve la velocidad medida."));
 
